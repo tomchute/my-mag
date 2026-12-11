@@ -3,6 +3,8 @@ name: ci
 # Unit tests on every branch push; plus a live dry run that gathers real feeds,
 # builds an issue from the first few candidates per section, validates it and
 # uploads the EPUB as an artifact. Nothing is emailed and nothing is committed.
+# The live run only happens in a private repository: its EPUB holds real article text,
+# and artifacts in a public repository can be downloaded by anyone.
 on:
   push:
     branches-ignore: [main]
@@ -24,11 +26,8 @@ jobs:
 
   live-dry-run:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event.repository.private == true
     runs-on: ubuntu-latest
-    env:
-      MAIL_USER: ${{ secrets.MAIL_USER }}
-      MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,8 +35,14 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Gather (real feeds; the newsletter folder too if mail secrets are set)
         # 30 days so the dry run usually has some newsletter emails to exercise extraction
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
         run: python -m mag gather --out out/candidates.json --lookback 30
       - name: Build from the first 2 candidates per section
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
         run: python -m mag build --candidates out/candidates.json --auto 2 --out out
       - name: Validate EPUB
         run: python -m epubcheck out/*.epub

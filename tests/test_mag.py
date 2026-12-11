@@ -533,3 +533,17 @@ def test_cover_shows_the_illustration_not_a_contents_list():
     # The sun circle sits in the lower half, where headlines used to be: expect its gold there.
     gold = sum(1 for x in range(200, 1400, 20) for y in range(1300, 2200, 20) if with_art.getpixel((x, y))[:3] == (214, 172, 80))
     assert gold > 50
+
+
+def test_message_id_is_quoted_for_imap_search():
+    from mag.inbox import Inbox
+
+    class FakeImap:
+        def search(self, charset, *criteria):
+            self.criteria = criteria
+            return "OK", [b""]
+
+    box = Inbox("u", "p", "label")
+    box._imap = FakeImap()
+    assert box.by_message_id('<abc "x"@mail.example.com>\r\n') is None
+    assert box._imap.criteria == ("HEADER", "Message-ID", '"<abc x@mail.example.com>"')
