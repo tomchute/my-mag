@@ -28,10 +28,6 @@ concurrency:
 jobs:
   build-send:
     runs-on: ubuntu-latest
-    env:
-      MAIL_USER: ${{ secrets.MAIL_USER }}
-      MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
-      DELIVER_TO: ${{ secrets.DELIVER_TO }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -51,13 +47,23 @@ jobs:
             issue=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- 'issues/*/picks.yaml' | sed -E 's#issues/([^/]+)/.*#\1#' | sort | tail -1)
           fi
           [ -n "$issue" ] || { echo "no issue found"; exit 1; }
+          # Issue ids are 2026-W46, 2026-W46-2 or 2026-M12; refuse anything else.
+          [[ "$issue" =~ ^[0-9]{4}-(W[0-9]{2}(-[0-9]+)?|M[0-9]{2})$ ]] || { echo "bad issue id: $issue"; exit 1; }
           echo "id=$issue" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: python -m mag build --issue "${{ steps.issue.outputs.id }}" --out out
+        env:
+          ISSUE: ${{ steps.issue.outputs.id }}
+          # mail access only to re-read newsletter emails picked this week
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+        run: python -m mag build --issue "$ISSUE" --out out
       - name: Validate EPUB
         run: python -m epubcheck out/*.epub
+      # The EPUB holds full article text: keep a copy only while the repository is private
+      # (artifacts in a public repository can be downloaded by anyone).
       - uses: actions/upload-artifact@v4
+        if: github.event.repository.private == true
         with:
           name: issue-${{ steps.issue.outputs.id }}
           path: |
@@ -66,16 +72,25 @@ jobs:
           retention-days: 14
 
       - name: Deliver
-        run: >
-          python -m mag send --issue "${{ steps.issue.outputs.id }}" --epub "$(ls out/*.epub)"
-          ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          ISSUE: ${{ steps.issue.outputs.id }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          DELIVER_TO: ${{ secrets.DELIVER_TO }}
+        run: |
+          args=(--issue "$ISSUE" --epub "$(ls out/*.epub)")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python -m mag send "${args[@]}"
 
       - name: Record what was sent
         if: ${{ !inputs.dry_run }}
+        env:
+          ISSUE: ${{ steps.issue.outputs.id }}
         run: |
           git config user.name "my-mag bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add history.json issues
           git diff --cached --quiet && exit 0
-          git commit -m "send: ${{ steps.issue.outputs.id }} delivered"
+          git commit -m "send: $ISSUE delivered"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

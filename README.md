@@ -20,7 +20,7 @@ On that push   build-send.yml   fetch full text -> EPUB -> validate -> email -> 
 ```
 
 Full article text exists only on the Actions runner while an issue is built, and in a
-private workflow artifact kept for 14 days. The repository holds titles, links and summaries
+workflow artifact kept for 14 days (only while your repository is private; a public copy skips it). The repository holds titles, links and summaries
 of up to 60 words, plus anything your agent writes (Book Club pieces, the journal).
 
 ## Three editions
@@ -139,8 +139,8 @@ picks:
 
 ## Good behaviour
 This is a personal reading tool, and it's built to behave like one:
-- **Article text is never committed or published.** Issues go only to you, and the build
-  artifacts are private and expire.
+- **Article text is never committed or published.** Issues go only to you. Build artifacts
+  are kept only in a private repository, and expire.
 - **It identifies itself** with an honest user agent, and treats a site's refusal (403/429)
   as final. No disguising, no headless-browser workarounds, no paywall bypassing.
 - **Paid newsletters** reach you as the email your subscription sends, nothing more.
