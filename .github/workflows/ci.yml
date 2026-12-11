@@ -26,7 +26,8 @@ jobs:
 
   live-dry-run:
     needs: test
-    if: github.event_name != 'pull_request' && github.event.repository.private == true
+    # Not for Dependabot's branches: they have no secrets, and their pull requests run the tests.
+    if: github.event_name != 'pull_request' && github.event.repository.private == true && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
