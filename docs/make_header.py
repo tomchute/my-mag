@@ -11,7 +11,7 @@ import random
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from mag import config
-from mag.epub import _font, make_cover
+from mag.epub import _font, _heading, make_cover
 from mag.util import issue_date_line, issue_number
 
 W, H = 1800, 760
@@ -98,11 +98,19 @@ def main() -> None:
     # title block, left
     d = ImageDraw.Draw(base)
     ink, accent = (28, 26, 23), (150, 52, 30)
-    d.text((110, 220), "My Mag", font=_font(150, bold=True), fill=ink)
-    d.text((116, 400), "A personal weekly magazine,", font=_font(44), fill=ink)
-    d.text((116, 456), "edited by an AI agent and you.", font=_font(44), fill=ink)
-    d.line([(118, 540), (520, 540)], fill=accent, width=5)
-    d.text((118, 566), "Weekly  ·  Book Club  ·  Monthly journal", font=_font(32), fill=ink)
+    # Lay the block out from measured text heights (Bodoni's descenders run deep),
+    # centred vertically on the table.
+    title_font, tag_font, row_font = _heading(150), _font(44), _font(32)
+    title_box = d.textbbox((0, 0), "My Mag", font=title_font, anchor="ls")  # relative to the baseline
+    block = -title_box[1] + title_box[3] + 36 + 56 + 44 + 40 + 26 + 32
+    y = (base.height - block) // 2 - title_box[1]  # baseline of the title
+    d.text((110, y), "My Mag", font=title_font, fill=ink, anchor="ls")
+    y += title_box[3] + 36
+    d.text((116, y), "A personal weekly magazine,", font=tag_font, fill=ink)
+    d.text((116, y + 56), "edited by an AI agent and you.", font=tag_font, fill=ink)
+    y += 56 + 44 + 40
+    d.line([(118, y), (520, y)], fill=accent, width=5)
+    d.text((118, y + 26), "Weekly  ·  Book Club  ·  Monthly journal", font=row_font, fill=ink)
 
     # books, fanned: back two first, the weekly on top
     place(base, book(covers[0], 268), 1010, 372, 8)

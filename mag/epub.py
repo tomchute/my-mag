@@ -18,8 +18,15 @@ from .util import issue_date_line, issue_monday, issue_number, reading_minutes, 
 # Cover illustrations, one transparent PNG per edition (frog-magazine/bookclub/journal.png):
 # a frog reading in a wingback armchair before a large circle in the edition's colour.
 ART_DIR = Path(__file__).parent / "art"
+# Headings are set in Bodoni Moda (SIL OFL; see fonts/README.md): the display cut on covers,
+# the text-size cut embedded in the EPUB.
+FONT_DIR = Path(__file__).parent / "fonts"
+HEADING_FONT = FONT_DIR / "BodoniModa-Display-Bold.ttf"
+EPUB_HEADING_FONT = FONT_DIR / "BodoniModa-Bold.ttf"
 
 CSS = """
+@font-face { font-family: "Bodoni Moda"; font-weight: bold; font-style: normal; src: url(fonts/BodoniModa-Bold.ttf); }
+h1, h2, h3, h4, h5, h6, .masthead, .toc-section { font-family: "Bodoni Moda", serif; font-weight: bold; }
 body { font-family: serif; line-height: 1.45; margin: 0 4%; }
 h1 { font-size: 1.6em; line-height: 1.2; margin: 1.2em 0 0.3em; }
 h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
@@ -51,6 +58,12 @@ def _font(size: int, bold: bool = False):
         if Path(path).exists():
             return ImageFont.truetype(path, size)
     return ImageFont.load_default(size=size)
+
+
+def _heading(size: int):
+    """Bodoni Moda for cover headings: kicker, masthead, issue number, headlines. Below ~80px
+    the display cut's hairlines vanish on e-ink, so small headings use the text-size cut."""
+    return ImageFont.truetype(str(HEADING_FONT if size >= 80 else EPUB_HEADING_FONT), size)
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font, width: int) -> list[str]:
@@ -114,9 +127,9 @@ def make_cover(
     d.rectangle([0, 0, W, 34], fill=accent)
     y = 230
     if st["kicker"]:
-        d.text((W // 2, 150), "  ".join(st["kicker"]), font=_font(54, bold=True), fill=accent, anchor="mt")
+        d.text((W // 2, 150), "  ".join(st["kicker"]), font=_heading(54), fill=accent, anchor="mt")
         y = 250
-    mast = _font(st.get("mast_size", 230), bold=True)
+    mast = _heading(st.get("mast_size", 230))
     d.text((W // 2, y), st["mast"][0], font=mast, fill=ink, anchor="mt")
     y += 250
     d.text((W // 2, y), st["mast"][1], font=mast, fill=accent, anchor="mt")
@@ -130,7 +143,7 @@ def make_cover(
     y += 40
     if number:  # the issue number, large: "50", "50.1", or "DEC 2026" for the journal
         size = 210 if len(number) <= 5 else 160
-        d.text((W // 2, y), number, font=_font(size, bold=True), fill=accent, anchor="mt")
+        d.text((W // 2, y), number, font=_heading(size), fill=accent, anchor="mt")
         y += size + 30
     small = _font(54)
     d.text((W // 2, y), date_line, font=small, fill=ink, anchor="mt")
@@ -153,7 +166,7 @@ def make_cover(
         return buf.getvalue()
 
     y += 110
-    head, line_h, gap = _font(66, bold=True), 84, 54
+    head, line_h, gap = _heading(66), 84, 54
     more_font, more_h = _font(58), 80
     for i, text in enumerate(headlines):
         lines = _clamp(d, text, head, W - 2 * M, 2)
@@ -231,6 +244,7 @@ def build(cfg: Config, issue: str, articles: list[Article], out: Path, note: str
 
     css = epub.EpubItem(uid="style", file_name="style.css", media_type="text/css", content=CSS)
     book.add_item(css)
+    book.add_item(epub.EpubItem(uid="font-heading", file_name="fonts/BodoniModa-Bold.ttf", media_type="font/ttf", content=EPUB_HEADING_FONT.read_bytes()))
 
     chapters: list[tuple[Article, epub.EpubHtml]] = []
     for i, art in enumerate(articles, 1):
