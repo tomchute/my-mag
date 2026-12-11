@@ -21,7 +21,7 @@ OUT = "docs/images/header.jpg"
 def table() -> Image.Image:
     """Lightly textured tan leather: soft mottling, fine pebble grain, darker towards the edges."""
     rnd = random.Random(7)
-    base = (178, 132, 92)
+    base = (222, 172, 114)
     # broad mottling: low-resolution noise scaled up smoothly
     small = Image.new("L", (W // 60, H // 60))
     small.putdata([rnd.randint(88, 168) for _ in range(small.width * small.height)])
@@ -33,14 +33,14 @@ def table() -> Image.Image:
     pebble = pebble.point(lambda v: max(0, min(255, int(128 + (v - 128) * 1.6))))
     # combine: tone from the mottle, texture from the pebble
     tone = ImageChops.add(mottle, pebble, scale=2.0, offset=-64)
-    dark = Image.new("RGB", (W, H), tuple(int(c * 0.62) for c in base))
-    light = Image.new("RGB", (W, H), tuple(min(255, int(c * 1.28)) for c in base))
+    dark = Image.new("RGB", (W, H), tuple(int(c * 0.80) for c in base))
+    light = Image.new("RGB", (W, H), tuple(min(255, int(c * 1.14)) for c in base))
     img = Image.composite(light, dark, tone)
     # vignette: the edges fall away into deeper brown
     v = Image.new("L", (W, H), 0)
     ImageDraw.Draw(v).ellipse([W * 0.02, -H * 0.12, W * 0.98, H * 1.12], fill=255)
     v = v.filter(ImageFilter.GaussianBlur(150))
-    return Image.composite(img, Image.new("RGB", (W, H), (44, 26, 14)), v)
+    return Image.composite(img, Image.new("RGB", (W, H), (128, 82, 44)), v)
 
 
 def book(cover: Image.Image, w: int) -> Image.Image:
