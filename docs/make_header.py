@@ -16,6 +16,9 @@ from mag.epub import _font, _heading, make_cover
 from mag.util import issue_date_line, issue_number
 
 W, H = 1800, 760
+# All caps, like the cover mastheads: Montagu Slab's lowercase "a" has a slab foot that
+# crowds the "g" at headline size.
+TITLE = "MY MAG"
 OUT = "docs/images/header.jpg"
 SOCIAL_W, SOCIAL_H = 1080, 1440  # 3:4 portrait
 SOCIAL_OUT = "docs/images/social.jpg"
@@ -107,7 +110,7 @@ def social() -> None:
     d = ImageDraw.Draw(base)
     ink, accent = (28, 26, 23), (150, 52, 30)
     cx = w // 2
-    d.text((cx, 300), "My Mag", font=_heading(150), fill=ink, anchor="ms")
+    d.text((cx, 300), TITLE, font=_heading(150), fill=ink, anchor="ms")
     tag = _font(40)
     d.text((cx, 384), "A personal weekly magazine,", font=tag, fill=ink, anchor="ms")
     d.text((cx, 436), "edited by an AI agent and you.", font=tag, fill=ink, anchor="ms")
@@ -130,10 +133,10 @@ def main() -> None:
     # Lay the block out from measured text heights (the heading font's descenders run deep),
     # centred vertically on the table.
     title_font, tag_font, row_font = _heading(150), _font(44), _font(32)
-    title_box = d.textbbox((0, 0), "My Mag", font=title_font, anchor="ls")  # relative to the baseline
+    title_box = d.textbbox((0, 0), TITLE, font=title_font, anchor="ls")  # relative to the baseline
     block = -title_box[1] + title_box[3] + 36 + 56 + 44 + 40 + 26 + 32
     y = (base.height - block) // 2 - title_box[1]  # baseline of the title
-    d.text((110, y), "My Mag", font=title_font, fill=ink, anchor="ls")
+    d.text((110, y), TITLE, font=title_font, fill=ink, anchor="ls")
     y += title_box[3] + 36
     d.text((116, y), "A personal weekly magazine,", font=tag_font, fill=ink)
     d.text((116, y + 56), "edited by an AI agent and you.", font=tag_font, fill=ink)
