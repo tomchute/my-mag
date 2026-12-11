@@ -152,4 +152,5 @@ Bug reports, ideas, new starter source packs and playbook improvements are welco
 security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. Headings are set in [Bodoni Moda](https://github.com/indestructible-type/Bodoni), under the
+SIL Open Font License (`mag/fonts/OFL.txt`).
