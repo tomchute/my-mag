@@ -146,5 +146,10 @@ This is a personal reading tool, and it's built to behave like one:
 - **Paid newsletters** reach you as the email your subscription sends, nothing more.
 - Please keep it that way in forks and contributions.
 
+## Contributing
+Bug reports, ideas, new starter source packs and playbook improvements are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Please report
+security problems privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Licence
 MIT. See `LICENSE`.
