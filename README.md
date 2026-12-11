@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/header.jpg" alt="My Mag: the weekly magazine, Book Club and Monthly Journal covers lying on a wooden table, each showing a frog reading in an armchair" width="100%"></p>
+
 # my-mag
 
 A personal weekly magazine, edited by an AI agent and you, and delivered to your Kindle or
