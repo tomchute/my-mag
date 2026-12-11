@@ -1,4 +1,4 @@
-"""Render docs/images/header.jpg: the three edition covers as books on a table, with the title.
+"""Render docs/images/header.jpg: the three edition covers as books on leather, with the title.
 
     PYTHONPATH=. python docs/make_header.py
 """
@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import io
-import math
 import random
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -20,29 +19,28 @@ OUT = "docs/images/header.jpg"
 
 
 def table() -> Image.Image:
-    """A light oak tabletop: planks with seams, long wavy grain, a gentle vignette."""
+    """Lightly textured tan leather: soft mottling, fine pebble grain, darker towards the edges."""
     rnd = random.Random(7)
-    grain = Image.new("L", (W, H), 128)
-    d = ImageDraw.Draw(grain)
-    plank_h = 190
-    for top in range(-40, H, plank_h):
-        tone = rnd.randint(-18, 18)  # each plank a slightly different shade
-        d.rectangle([0, top, W, top + plank_h], fill=128 + tone)
-        y = top
-        while y < top + plank_h:
-            y += rnd.choice([2, 3, 4, 6, 9])
-            amp, freq, phase = rnd.uniform(2, 7), rnd.uniform(0.002, 0.006), rnd.uniform(0, 6.3)
-            pts = [(x, y + amp * math.sin(x * freq + phase)) for x in range(0, W + 20, 20)]
-            d.line(pts, fill=128 + tone + rnd.choice([-38, -26, -14, 12, 20]), width=rnd.choice([1, 1, 2, 3]))
-        d.line([(0, top), (W, top)], fill=40, width=3)  # plank seam
-    grain = grain.filter(ImageFilter.GaussianBlur(1.1))
-    dark = Image.new("RGB", (W, H), (128, 88, 52))
-    light = Image.new("RGB", (W, H), (226, 190, 140))
-    img = Image.composite(light, dark, grain)
+    base = (178, 132, 92)
+    # broad mottling: low-resolution noise scaled up smoothly
+    small = Image.new("L", (W // 60, H // 60))
+    small.putdata([rnd.randint(88, 168) for _ in range(small.width * small.height)])
+    mottle = small.resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(22))
+    # fine pebble grain: blurred speckle, embossed so it catches light
+    speck = Image.new("L", (W, H))
+    speck.putdata([rnd.randint(0, 255) for _ in range(W * H)])
+    pebble = speck.filter(ImageFilter.GaussianBlur(1.8)).filter(ImageFilter.EMBOSS).filter(ImageFilter.GaussianBlur(0.6))
+    pebble = pebble.point(lambda v: max(0, min(255, int(128 + (v - 128) * 1.6))))
+    # combine: tone from the mottle, texture from the pebble
+    tone = ImageChops.add(mottle, pebble, scale=2.0, offset=-64)
+    dark = Image.new("RGB", (W, H), tuple(int(c * 0.62) for c in base))
+    light = Image.new("RGB", (W, H), tuple(min(255, int(c * 1.28)) for c in base))
+    img = Image.composite(light, dark, tone)
+    # vignette: the edges fall away into deeper brown
     v = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(v).ellipse([-W * 0.25, -H * 0.6, W * 1.25, H * 1.6], fill=255)
-    v = v.filter(ImageFilter.GaussianBlur(160))
-    return Image.composite(img, Image.new("RGB", (W, H), (96, 64, 36)), v)
+    ImageDraw.Draw(v).ellipse([W * 0.02, -H * 0.12, W * 0.98, H * 1.12], fill=255)
+    v = v.filter(ImageFilter.GaussianBlur(150))
+    return Image.composite(img, Image.new("RGB", (W, H), (44, 26, 14)), v)
 
 
 def book(cover: Image.Image, w: int) -> Image.Image:
@@ -104,7 +102,7 @@ def main() -> None:
     d.text((116, 400), "A personal weekly magazine,", font=_font(44), fill=ink)
     d.text((116, 456), "edited by an AI agent and you.", font=_font(44), fill=ink)
     d.line([(118, 540), (520, 540)], fill=accent, width=5)
-    d.text((118, 566), "Weekly  ·  Book Club  ·  Monthly journal", font=_font(32), fill=(60, 48, 36))
+    d.text((118, 566), "Weekly  ·  Book Club  ·  Monthly journal", font=_font(32), fill=ink)
 
     # books, fanned: back two first, the weekly on top
     place(base, book(covers[0], 268), 1010, 372, 8)
