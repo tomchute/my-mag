@@ -15,7 +15,9 @@ from .config import Config
 from .fetch import Article
 from .util import issue_date_line, issue_monday, issue_number, reading_minutes, slug
 
-ART_DIR = Path(__file__).parent / "art"  # cover illustrations, one per edition (tools/draw_frog.py)
+# Cover illustrations, one transparent PNG per edition (frog-magazine/bookclub/journal.png):
+# a frog reading in a wingback armchair before a large circle in the edition's colour.
+ART_DIR = Path(__file__).parent / "art"
 
 CSS = """
 body { font-family: serif; line-height: 1.45; margin: 0 4%; }
@@ -139,7 +141,8 @@ def make_cover(
     if art.exists():
         # The cover illustration (a frog reading in an armchair) in place of a contents list.
         pic = Image.open(art).convert("RGBA")
-        pic = pic.crop(pic.getbbox())  # drop the transparent margin so the picture fills the space
+        # Crop to the clearly visible art (ignoring faint stray pixels) so it fills the space.
+        pic = pic.crop(pic.getchannel("A").point(lambda v: 255 if v > 64 else 0).getbbox())
         box = bottom - y
         scale = min(box / pic.height, (W - 2 * M + 120) / pic.width)
         pic = pic.resize((int(pic.width * scale), int(pic.height * scale)), Image.LANCZOS)

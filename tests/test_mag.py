@@ -442,7 +442,7 @@ def test_bookclub_edition_has_its_own_title_and_cover():
     assert cfg.edition_title("2026-W50-3") == "50.2 · My Mag · 2026"
     weekly = Image.open(io.BytesIO(make_cover("t", "d", ["A"], "s")))
     club = Image.open(io.BytesIO(make_cover("t", "d", ["A"], "s", style="bookclub")))
-    assert weekly.getpixel((800, 1300)) != club.getpixel((800, 1300))  # different paper colour
+    assert weekly.getpixel((40, 1300)) != club.getpixel((40, 1300))  # different paper colour (left margin)
 
 
 def test_build_report_carries_the_bookclub_title(tmp_path, monkeypatch):
