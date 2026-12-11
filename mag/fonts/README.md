@@ -1,8 +1,9 @@
 # Fonts
 
-Headings use **Lancelot** by Marion Kadi, licensed under the SIL Open Font License 1.1
-(`OFL.txt`; "Lancelot" is a Reserved Font Name, so the file is included unmodified).
-Source: https://fonts.google.com/specimen/Lancelot
+Headings use **Montagu Slab** (Medium) by Florian Karsten, licensed under the SIL Open Font
+License 1.1 (`OFL.txt`). Source: https://github.com/floriankarsten/montagu-slab
 
-`Lancelot-Regular.ttf` is used on the covers and the README header, and embedded in each
-EPUB for its headings.
+- `MontaguSlab[opsz,wght].ttf`: the variable font, used for the covers and the README header
+  at weight 500, with the optical size following the text size.
+- `MontaguSlab-Medium.ttf`: a static instance (weight 500, optical size 24, made with fontTools),
+  embedded in each EPUB for its headings; e-readers handle static fonts more reliably.

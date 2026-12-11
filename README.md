@@ -152,5 +152,5 @@ Bug reports, ideas, new starter source packs and playbook improvements are welco
 security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
-MIT. See `LICENSE`. Headings are set in [Lancelot](https://fonts.google.com/specimen/Lancelot), under the
+MIT. See `LICENSE`. Headings are set in [Montagu Slab](https://fonts.google.com/specimen/Montagu+Slab), under the
 SIL Open Font License (`mag/fonts/OFL.txt`).

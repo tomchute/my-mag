@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import datetime as dt
 import io
-import re
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -19,14 +18,16 @@ from .util import issue_date_line, issue_monday, issue_number, reading_minutes, 
 # Cover illustrations, one transparent PNG per edition (frog-magazine/bookclub/journal.png):
 # a frog reading in a wingback armchair before a large circle in the edition's colour.
 ART_DIR = Path(__file__).parent / "art"
-# Headings are set in Lancelot (SIL OFL; see fonts/README.md), on the covers and in the EPUB.
+# Headings are set in Montagu Slab Medium (SIL OFL; see fonts/README.md): the variable font on
+# covers, a static instance embedded in the EPUB.
 FONT_DIR = Path(__file__).parent / "fonts"
-HEADING_FONT = FONT_DIR / "Lancelot-Regular.ttf"
+HEADING_FONT = FONT_DIR / "MontaguSlab[opsz,wght].ttf"
+EPUB_HEADING_FONT = FONT_DIR / "MontaguSlab-Medium.ttf"
+HEADING_WEIGHT = 500
 
 CSS = """
-@font-face { font-family: "Lancelot"; font-weight: normal; font-style: normal; src: url(fonts/Lancelot-Regular.ttf); }
-h1, h2, h3, h4, h5, h6, .masthead, .toc-section { font-family: "Lancelot", serif; font-weight: normal; }
-.num { font-family: serif; }
+@font-face { font-family: "Montagu Slab"; font-weight: normal; font-style: normal; src: url(fonts/MontaguSlab-Medium.ttf); }
+h1, h2, h3, h4, h5, h6, .masthead, .toc-section { font-family: "Montagu Slab", serif; font-weight: normal; }
 body { font-family: serif; line-height: 1.45; margin: 0 4%; }
 h1 { font-size: 1.6em; line-height: 1.2; margin: 1.2em 0 0.3em; }
 h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
@@ -61,14 +62,11 @@ def _font(size: int, bold: bool = False):
 
 
 def _heading(size: int):
-    """Lancelot for cover headings: kicker, masthead, headlines. Its old-style "1" reads as
-    an "r", so issue numbers use the plain serif."""
-    return ImageFont.truetype(str(HEADING_FONT), size)
-
-
-def _heading_html(text: str) -> str:
-    """Escape heading text and set its numbers in the plain serif (see _heading)."""
-    return re.sub(r"\d+", lambda m: f'<span class="num">{m.group(0)}</span>', escape(text))
+    """Montagu Slab Medium for cover headings: kicker, masthead, issue number, headlines.
+    The optical size follows the text size (opsz runs 16-144)."""
+    font = ImageFont.truetype(str(HEADING_FONT), size)
+    font.set_variation_by_axes([HEADING_WEIGHT, max(16, min(144, size * 0.75))])  # wght, opsz
+    return font
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font, width: int) -> list[str]:
@@ -148,7 +146,7 @@ def make_cover(
     y += 40
     if number:  # the issue number, large: "50", "50.1", or "DEC 2026" for the journal
         size = 210 if len(number) <= 5 else 160
-        d.text((W // 2, y), number, font=_font(size, bold=True), fill=accent, anchor="mt")
+        d.text((W // 2, y), number, font=_heading(size), fill=accent, anchor="mt")
         y += size + 30
     small = _font(54)
     d.text((W // 2, y), date_line, font=small, fill=ink, anchor="mt")
@@ -249,13 +247,13 @@ def build(cfg: Config, issue: str, articles: list[Article], out: Path, note: str
 
     css = epub.EpubItem(uid="style", file_name="style.css", media_type="text/css", content=CSS)
     book.add_item(css)
-    book.add_item(epub.EpubItem(uid="font-heading", file_name="fonts/Lancelot-Regular.ttf", media_type="font/ttf", content=HEADING_FONT.read_bytes()))
+    book.add_item(epub.EpubItem(uid="font-heading", file_name="fonts/MontaguSlab-Medium.ttf", media_type="font/ttf", content=EPUB_HEADING_FONT.read_bytes()))
 
     chapters: list[tuple[Article, epub.EpubHtml]] = []
     for i, art in enumerate(articles, 1):
         section = cfg.section(art.section).title if art.section in order else art.section
         meta = " · ".join(x for x in [art.author, art.source, _date(art.published)] if x)
-        body = f'<p class="kicker">{escape(section)}</p><h1>{_heading_html(art.title)}</h1>'
+        body = f'<p class="kicker">{escape(section)}</p><h1>{escape(art.title)}</h1>'
         if meta:
             body += f'<p class="byline">{escape(meta)} · {reading_minutes(art.words)} min</p>'
         if art.blurb:
@@ -270,7 +268,7 @@ def build(cfg: Config, issue: str, articles: list[Article], out: Path, note: str
         chapters.append((art, ch))
 
     # "In this issue" page (doubles as the editor's note).
-    contents = f'<p class="masthead">{_heading_html(cfg.name.upper())}</p><p class="issue-line">{escape(date_line)}</p>'
+    contents = f'<p class="masthead">{escape(cfg.name.upper())}</p><p class="issue-line">{escape(date_line)}</p>'
     if note:
         contents += _note_html(note)
     current = None
@@ -278,7 +276,7 @@ def build(cfg: Config, issue: str, articles: list[Article], out: Path, note: str
         if art.section != current:
             current = art.section
             label = cfg.section(current).title if current in order else current
-            contents += f'<p class="toc-section">{_heading_html(label)}</p>'
+            contents += f'<p class="toc-section">{escape(label)}</p>'
         meta = " · ".join(x for x in [art.author or art.source, f"{reading_minutes(art.words)} min"] if x)
         contents += f'<p class="toc-item"><a href="{ch.file_name}">{escape(art.title)}</a><br/><span class="toc-meta">{escape(meta)}</span></p>'
     intro = epub.EpubHtml(title="In this issue", file_name="contents.xhtml", lang="en")

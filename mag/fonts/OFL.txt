@@ -1,5 +1,4 @@
-Copyright (c) 2011, Marion Kadi (www.marion.korkork.com), 
-with Reserved Font Name Lancelot.
+Copyright 2020 The Montagu Slab Project Authors (https://github.com/floriankarsten/montagu-slab)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
