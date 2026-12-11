@@ -21,6 +21,47 @@ Full article text exists only on the Actions runner while an issue is built, and
 private workflow artifact kept for 14 days. The repository holds titles, links and summaries
 of up to 60 words, plus anything your agent writes (Book Club pieces, the journal).
 
+## Three editions
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/cover-weekly.png" alt="Weekly magazine cover: MY MAG masthead, issue 51, a frog reading in an armchair before a brick-red circle" width="240"></td>
+<td align="center" width="33%"><img src="docs/images/cover-bookclub.png" alt="Book Club cover: BOOK CLUB masthead on dark green, issue 51.1, the frog reading before a gold circle" width="240"></td>
+<td align="center" width="33%"><img src="docs/images/cover-journal.png" alt="Monthly journal cover: MONTHLY JOURNAL masthead, DEC 2026, the frog with a pen before a plum circle" width="240"></td>
+</tr>
+<tr>
+<td valign="top"><b>Weekly magazine</b><br>Every week. The pieces you chose from your feeds and newsletters that week, plus public-domain classics and, if you like, one piece to reflect on. Titled <code>51 · My Mag · 2026</code>.</td>
+<td valign="top"><b>Book Club</b><br>Reading companions for the books you're reading: commentary and summary up to where you are, what readers are saying, questions to reflect on, and related reading. Comes weekly inside the magazine, or ad hoc as its own edition. Titled <code>51.1 · My Mag Book Club · 2026</code>.</td>
+<td valign="top"><b>Monthly journal</b><br>About ten questions to sit with and write about, drawn from the month's reading, the pieces you chose and the threads you're working on. Titled <code>My Mag Monthly Journal - DEC 2026</code>.</td>
+</tr>
+</table>
+
+Each cover carries the issue number large: the ISO week (`51`), with extras that week as
+decimals (`51.1`, `51.2`), and the month for the journal. Titles start with that number, so
+issues sort together in your library. The name, cover words, subtitles and titles are yours to
+change in `profile.yaml`, and you can turn the Book Club and journal on or off there.
+
+## How your tastes and sources shape it
+
+Four plain files in your copy hold everything personal. Your agent reads them every time.
+
+| File | What it holds | How it's used |
+|---|---|---|
+| `sources.yaml` | Your **sources**: sections of RSS/Atom feeds, the mail folder your newsletters are filed into, and any senders to route or exclude. | `gather` collects only from these. Each section becomes a section of the magazine. |
+| `interests.md` | Your **tastes**: ongoing questions you're working through, topics you love, writers you trust (with caveats), standing requests for every issue, and what you want less of. | The editor's brief. The agent scores every candidate against it, stars the strongest with a one-line reason tied to your threads, and leaves out what you've said you don't want. When your sources are thin, it searches for pieces on your threads. |
+| `reading.md` | The **books** you're reading and where you're up to. | The Book Club writes about them and never spoils past your place. |
+| `profile.yaml` | **Who it's for and how it arrives**: your name, editions, delivery, magazine name and covers. | Titles, covers, greetings, and which editions are made. |
+
+**It learns as you go.** After each issue, the agent adds a few lines to "Recent signals" in
+`interests.md`: what you picked, what you skipped, and anything you said. Next week's shortlist
+takes those into account. If you keep passing on a kind of piece it starred, it stops starring
+it. You can edit any of these files whenever you like; they're plain text.
+
+**Bring your AI conversations in.** If you talk things through with an AI assistant,
+`prompts/conversation-themes.md` asks it to summarise your recurring themes as an
+`interests.md` section. Review it, then paste it in. The monthly journal draws on those threads
+too.
+
 ## What you need
 - A **GitHub** account. Your copy should be **private**: it will hold your interests and reading history.
 - An **email account** that can send (SMTP) and, for newsletters, receive (IMAP) with an app
@@ -72,9 +113,9 @@ of up to 60 words, plus anything your agent writes (Book Club pieces, the journa
   `/feed`, `/rss`, `/feed.xml` or `/rss.xml` after its address. A `403` in a week's `errors`
   means the site blocks automated readers: respect that, or follow it by email instead.
   `starter/packs/` has ready-made sections; contributions are welcome.
-- **Look** (`profile.yaml`): magazine name, cover words, subtitles and library titles.
-  Covers carry the issue number large: the ISO week (`50`), with extras that week as
-  decimals (`50.1`), and the month for journals.
+- **Look** (`profile.yaml`): magazine name, cover words, subtitles and library titles (see
+  *Three editions*). The cover illustrations are in `mag/art/`; replace them with any
+  transparent PNGs of your own, keeping the file names.
 - **Editions** (`profile.yaml`): Book Club `weekly`, `adhoc` or `off`; journal `monthly` or `off`.
 
 ## Picking without an agent
