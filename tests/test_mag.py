@@ -519,3 +519,17 @@ def test_init_writes_starting_files(tmp_path):
     assert "Middlemarch, chapter 3" in (tmp_path / "reading.md").read_text()
     cfg = config.load(tmp_path / "sources.yaml")
     assert cfg.name == "Sunday Reader" and cfg.inbox_label is None
+
+
+def test_cover_shows_the_illustration_not_a_contents_list():
+    import io
+
+    from PIL import Image
+
+    from mag.epub import ART_DIR, make_cover
+
+    assert {p.name for p in ART_DIR.glob("frog-*.png")} == {"frog-magazine.png", "frog-bookclub.png", "frog-journal.png"}
+    with_art = Image.open(io.BytesIO(make_cover("t", "d", ["A headline"], "s", style="bookclub", number="50.1")))
+    # The sun circle sits in the lower half, where headlines used to be: expect its gold there.
+    gold = sum(1 for x in range(200, 1400, 20) for y in range(1300, 2200, 20) if with_art.getpixel((x, y))[:3] == (214, 172, 80))
+    assert gold > 50
