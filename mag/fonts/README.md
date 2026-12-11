@@ -1,9 +1,8 @@
 # Fonts
 
-Headings use **Bodoni Moda** by Owen Earl (indestructible type*), licensed under the SIL Open
-Font License 1.1 (`OFL.txt`). Source: https://github.com/indestructible-type/Bodoni
+Headings use **Lancelot** by Marion Kadi, licensed under the SIL Open Font License 1.1
+(`OFL.txt`; "Lancelot" is a Reserved Font Name, so the file is included unmodified).
+Source: https://fonts.google.com/specimen/Lancelot
 
-Both files are static Bold instances of the variable font, made with fontTools:
-
-- `BodoniModa-Display-Bold.ttf`: optical size 96, for the covers and the README header.
-- `BodoniModa-Bold.ttf`: optical size 28, embedded in each EPUB for its headings.
+`Lancelot-Regular.ttf` is used on the covers and the README header, and embedded in each
+EPUB for its headings.
