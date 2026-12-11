@@ -62,7 +62,7 @@ jobs:
         run: python -m epubcheck out/*.epub
       # The EPUB holds full article text: keep a copy only while the repository is private
       # (artifacts in a public repository can be downloaded by anyone).
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event.repository.private == true
         with:
           name: issue-${{ steps.issue.outputs.id }}
