@@ -1,0 +1,14 @@
+id: science
+title: Science & Nature
+description: Frontier science and nature writing, without the hype.
+feeds:
+  - name: Quanta Magazine
+    url: https://www.quantamagazine.org/feed/
+  - name: Nautilus
+    url: https://nautil.us/feed/
+  - name: Undark
+    url: https://undark.org/feed/
+  - name: Hakai Magazine
+    url: https://hakaimagazine.com/feed/
+  - name: Works in Progress
+    url: https://worksinprogress.co/rss.xml

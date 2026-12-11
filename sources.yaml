@@ -1,0 +1,71 @@
+# What the magazine reads. `python -m mag init` builds this from the packs in starter/packs;
+# edit freely. See README: "Adding and changing sources".
+
+lookback_days: 8      # how far back each weekly gather looks
+max_per_feed: 4       # newest N items per feed
+
+sections:
+- id: newsletters
+  title: From Your Newsletters
+  feeds: []
+- id: relationships
+  title: Relationships & Psychology
+  feeds:
+  - name: Greater Good
+    url: https://greatergood.berkeley.edu/site/rss/relationships
+  - name: The Gottman Institute
+    url: https://www.gottman.com/blog/feed/
+  - name: The Conversation
+    url: https://theconversation.com/uk/topics/relationships-380/articles.atom
+  - name: PsyPost
+    url: https://www.psypost.org/feed/
+- id: mind
+  title: Mind & Ideas
+  feeds:
+  - name: Psyche
+    url: https://psyche.co/feed.rss
+  - name: Aeon
+    url: https://aeon.co/feed.rss
+  - name: Noema
+    url: https://www.noemamag.com/feed/
+  - name: Big Think
+    url: https://bigthink.com/feed/
+- id: science
+  title: Science & Nature
+  feeds:
+  - name: Quanta Magazine
+    url: https://www.quantamagazine.org/feed/
+  - name: Nautilus
+    url: https://nautil.us/feed/
+  - name: Undark
+    url: https://undark.org/feed/
+  - name: Hakai Magazine
+    url: https://hakaimagazine.com/feed/
+  - name: Works in Progress
+    url: https://worksinprogress.co/rss.xml
+- id: tech
+  title: AI & Building
+  feeds:
+  - name: Simon Willison
+    url: https://simonwillison.net/atom/everything/
+  - name: MIT Technology Review
+    url: https://www.technologyreview.com/feed/
+- id: bookclub
+  title: Book Club
+  feeds: []
+- id: reflection
+  title: For Reflection
+  feeds: []
+
+# Newsletters by email (Substack and others that block feed readers). A mail filter files
+# them into this folder/label; gather reads it over IMAP. Leave label empty to skip.
+newsletters:
+  label: my-mag
+  section: newsletters
+  route: {}       # substring of the sender -> section id, e.g. {someauthor: science}
+  exclude: []     # substrings of senders never to gather
+
+# Public-domain texts the editor may suggest each week (poems, stories, essays, letters).
+classics:
+  id: classics
+  title: From the Shelf

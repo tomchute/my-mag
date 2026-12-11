@@ -1,0 +1,8 @@
+id: news
+title: Britain & Europe
+description: Independent UK journalism and commentary.
+feeds:
+  - name: Byline Times
+    url: https://bylinetimes.com/feed/
+  - name: The New World
+    url: https://www.thenewworld.co.uk/feed/

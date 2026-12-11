@@ -1,0 +1,31 @@
+# Who the magazine is for and how it reaches you. `python -m mag init` writes this file;
+# you can also edit it by hand. Nothing here is secret: passwords go in GitHub secrets.
+
+name: My Mag                 # shown on covers and at the front of titles
+masthead: MY MAG             # the two big words on the weekly cover
+reader: the reader           # how the agent addresses you in messages ("Morning Sam")
+timezone: Europe/London      # for scheduling the weekly run
+
+editions:
+  weekly: true               # the weekly magazine
+  bookclub: weekly           # weekly | adhoc | off  (a Book Club piece in each issue, only on request, or never)
+  journal: monthly           # monthly | off         (a monthly journal of reflection prompts)
+
+delivery:
+  method: kindle             # kindle: email to your Send-to-Kindle address
+                             # email:  email the EPUB to any inbox (Apple Books, Kobo, etc.)
+
+mail:                        # your sending and newsletter mailbox (defaults are Gmail's)
+  smtp_host: smtp.gmail.com
+  smtp_port: 465
+  imap_host: imap.gmail.com
+
+cover_subtitles:
+  weekly: Weekly picks
+  bookclub: Reading companions
+  journal: Questions to sit with
+
+titles:                      # library titles; {num} is the issue number (week, or 50.1 for extras)
+  weekly: "{num} · {name} · {year}"
+  bookclub: "{num} · {name} Book Club · {year}"
+  journal: "{name} Monthly Journal - {MON} {year}"

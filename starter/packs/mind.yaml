@@ -1,0 +1,12 @@
+id: mind
+title: Mind & Ideas
+description: Long essays on philosophy, psychology and culture.
+feeds:
+  - name: Psyche
+    url: https://psyche.co/feed.rss
+  - name: Aeon
+    url: https://aeon.co/feed.rss
+  - name: Noema
+    url: https://www.noemamag.com/feed/
+  - name: Big Think
+    url: https://bigthink.com/feed/

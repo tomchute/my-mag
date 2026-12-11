@@ -1,0 +1,70 @@
+name: gather
+
+# Monday morning: collect this week's candidates (metadata only) and commit them
+# so your agent's weekly run can shortlist them.
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # 04:17 UTC every Monday
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue id, e.g. 2026-W46 (blank = this week, or the next bonus issue if this week's was sent)"
+        required: false
+      force:
+        description: "Replace candidates even if picks were already made"
+        type: boolean
+        default: false
+      lookback:
+        description: "Days to look back (blank = lookback_days in sources.yaml)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mag-main
+  cancel-in-progress: false
+
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    env:
+      MAIL_USER: ${{ secrets.MAIL_USER }}
+      MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Gather
+        env:
+          INPUT_ISSUE: ${{ inputs.issue }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_LOOKBACK: ${{ inputs.lookback }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          args=()
+          if [ "$EVENT" = "schedule" ]; then
+            # GitHub can start scheduled runs hours late. By then the weekly agent run may
+            # already have gathered (and the reader may be choosing from those numbers), or
+            # the issue may be sent. Only ever fill in this week's candidates if they're missing.
+            week=$(date -u +%G-W%V)
+            if [ -e "issues/$week/candidates.json" ]; then
+              echo "Scheduled run: $week already has candidates; nothing to do."
+              echo "Skipped: **$week** already has candidates (scheduled run)." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            args+=(--issue "$week")
+          fi
+          [ -n "$INPUT_ISSUE" ] && args+=(--issue "$INPUT_ISSUE")
+          [ "$INPUT_FORCE" = "true" ] && args+=(--force)
+          [[ "$INPUT_LOOKBACK" =~ ^[0-9]+$ ]] && args+=(--lookback "$INPUT_LOOKBACK")
+          python -m mag gather "${args[@]}"
+      - name: Commit candidates
+        run: |
+          git config user.name "my-mag bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add issues
+          git diff --cached --quiet && exit 0
+          git commit -m "gather: candidates for $(git diff --cached --name-only | sed -E 's#issues/([^/]+)/.*#\1#' | head -1)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

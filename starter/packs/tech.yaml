@@ -1,0 +1,8 @@
+id: tech
+title: AI & Building
+description: Grounded writing on AI and software.
+feeds:
+  - name: Simon Willison
+    url: https://simonwillison.net/atom/everything/
+  - name: MIT Technology Review
+    url: https://www.technologyreview.com/feed/
