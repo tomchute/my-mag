@@ -15,6 +15,8 @@ from .config import Config
 from .fetch import Article
 from .util import issue_date_line, issue_monday, issue_number, reading_minutes, slug
 
+ART_DIR = Path(__file__).parent / "art"  # cover illustrations, one per edition (tools/draw_frog.py)
+
 CSS = """
 body { font-family: serif; line-height: 1.45; margin: 0 4%; }
 h1 { font-size: 1.6em; line-height: 1.2; margin: 1.2em 0 0.3em; }
@@ -132,11 +134,24 @@ def make_cover(
     d.text((W // 2, y), date_line, font=small, fill=ink, anchor="mt")
     y += 100
     d.line([M, y, W - M, y], fill=ink, width=2)
-    y += 110
+    bottom = H - 230  # keep clear of the footer
+    art = ART_DIR / f"frog-{style}.png"
+    if art.exists():
+        # The cover illustration (a frog reading in an armchair) in place of a contents list.
+        pic = Image.open(art).convert("RGBA")
+        pic = pic.crop(pic.getbbox())  # drop the transparent margin so the picture fills the space
+        box = bottom - y
+        scale = min(box / pic.height, (W - 2 * M + 120) / pic.width)
+        pic = pic.resize((int(pic.width * scale), int(pic.height * scale)), Image.LANCZOS)
+        img.paste(pic, ((W - pic.width) // 2, y + (box - pic.height) // 2), pic)
+        d.text((W // 2, H - 150), title, font=_font(46), fill=grey, anchor="mt")
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=True)
+        return buf.getvalue()
 
+    y += 110
     head, line_h, gap = _font(66, bold=True), 84, 54
     more_font, more_h = _font(58), 80
-    bottom = H - 230  # keep clear of the footer
     for i, text in enumerate(headlines):
         lines = _clamp(d, text, head, W - 2 * M, 2)
         left_after = len(headlines) - i - 1
