@@ -1,4 +1,5 @@
-"""Render docs/images/header.jpg: the three edition covers as books on leather, with the title.
+"""Render docs/images/header.jpg (README, wide) and docs/images/social.jpg (3:4, for social posts):
+the three edition covers as books on leather, with the title.
 
     PYTHONPATH=. python docs/make_header.py
 """
@@ -16,9 +17,11 @@ from mag.util import issue_date_line, issue_number
 
 W, H = 1800, 760
 OUT = "docs/images/header.jpg"
+SOCIAL_W, SOCIAL_H = 1080, 1440  # 3:4 portrait
+SOCIAL_OUT = "docs/images/social.jpg"
 
 
-def table() -> Image.Image:
+def table(W: int = W, H: int = H) -> Image.Image:
     """Lightly textured tan leather: soft mottling, fine pebble grain, darker towards the edges."""
     rnd = random.Random(7)
     base = (222, 172, 114)
@@ -86,14 +89,40 @@ def place(base: Image.Image, obj: Image.Image, cx: int, cy: int, angle: float) -
     base.alpha_composite(canvas, (cx - canvas.width // 2, cy - canvas.height // 2))
 
 
-def main() -> None:
+def covers() -> list[Image.Image]:
+    """The bookclub, journal and weekly covers, in that order."""
     cfg = config.load()
-    covers = []
+    out = []
     for iss, ed in (("2026-W51-2", "bookclub"), ("2026-M12", "journal"), ("2026-W51", "magazine")):
         png = make_cover(cfg.edition_title(iss, ed), issue_date_line(iss), [], cfg.edition_subtitle(ed),
                          style=ed, number=issue_number(iss), masthead=cfg.masthead, name=cfg.name)
-        covers.append(Image.open(io.BytesIO(png)))
+        out.append(Image.open(io.BytesIO(png)))
+    return out
 
+
+def social() -> None:
+    """3:4 portrait: the title block centred at the top, the books fanned below it."""
+    w, h = SOCIAL_W, SOCIAL_H
+    base = table(w, h).convert("RGBA")
+    d = ImageDraw.Draw(base)
+    ink, accent = (28, 26, 23), (150, 52, 30)
+    cx = w // 2
+    d.text((cx, 300), "My Mag", font=_heading(150), fill=ink, anchor="ms")
+    tag = _font(40)
+    d.text((cx, 384), "A personal weekly magazine,", font=tag, fill=ink, anchor="ms")
+    d.text((cx, 436), "edited by an AI agent and you.", font=tag, fill=ink, anchor="ms")
+    d.line([(cx - 200, 476), (cx + 200, 476)], fill=accent, width=5)
+    d.text((cx, 528), "Weekly  ·  Book Club  ·  Monthly journal", font=_font(30), fill=ink, anchor="ms")
+    # books, fanned: back two first, the weekly on top, overlapping only at their edges
+    bc, jn, wk = covers()
+    place(base, book(bc, 300), 252, 950, 6)
+    place(base, book(jn, 300), 828, 958, -5)
+    place(base, book(wk, 330), 540, 984, 1.5)
+    base.convert("RGB").save(SOCIAL_OUT, quality=88, optimize=True, progressive=True)
+
+
+def main() -> None:
+    books = covers()
     base = table().convert("RGBA")
     # title block, left
     d = ImageDraw.Draw(base)
@@ -113,11 +142,12 @@ def main() -> None:
     d.text((118, y + 26), "Weekly  ·  Book Club  ·  Monthly journal", font=row_font, fill=ink)
 
     # books, fanned: back two first, the weekly on top
-    place(base, book(covers[0], 268), 1010, 372, 8)
-    place(base, book(covers[1], 268), 1612, 380, -6)
-    place(base, book(covers[2], 300), 1310, 392, 1.5)
+    place(base, book(books[0], 268), 1010, 372, 8)
+    place(base, book(books[1], 268), 1612, 380, -6)
+    place(base, book(books[2], 300), 1310, 392, 1.5)
     base.convert("RGB").save(OUT, quality=88, optimize=True, progressive=True)
 
 
 if __name__ == "__main__":
     main()
+    social()
