@@ -3,6 +3,7 @@
   python -m mag gather [--issue 2026-W46]
   python -m mag build  [--issue 2026-W46] [--auto N] [--out out/]
   python -m mag send   [--issue 2026-W46] --epub out/....epub [--dry-run]
+  python -m mag pick   --ids "c03 c12 c17" [--issue 2026-W46] [--note "..."]
 """
 
 from __future__ import annotations
@@ -78,6 +79,58 @@ def next_issue(day: dt.date) -> str:
     while (ISSUES / issue_id(day, n) / "sent.json").exists():
         n += 1
     return issue_id(day, n)
+
+
+def open_issue() -> str | None:
+    """The latest issue that has candidates but hasn't been sent: the one waiting for picks."""
+    waiting = []
+    for folder in ISSUES.glob("*/candidates.json"):
+        issue = folder.parent.name
+        try:
+            key = parse_issue(issue)
+        except ValueError:
+            continue
+        if not (folder.parent / "sent.json").exists():
+            waiting.append((key, issue))
+    return max(waiting)[1] if waiting else None
+
+
+def parse_ids(text: str) -> list[str]:
+    """'c03, c12 17' -> ['c03', 'c12', 'c17']: commas or spaces, the c optional."""
+    ids = []
+    for token in text.replace(",", " ").split():
+        token = token.strip().lower()
+        ids.append(f"c{int(token):02d}" if token.isdigit() else token)
+    return ids
+
+
+def cmd_pick(args) -> None:
+    """Write picks.yaml from a list of candidate ids (for picking in a chat, or from the Actions tab)."""
+    issue = args.issue or open_issue()
+    if not issue:
+        raise SystemExit("no issue is waiting for picks: run gather first")
+    parse_issue(issue)
+    folder = ISSUES / issue
+    if not (folder / "candidates.json").exists():
+        raise SystemExit(f"{issue} has no candidates.json: run gather first")
+    if (folder / "sent.json").exists():
+        raise SystemExit(f"{issue} was already sent: gather again for a bonus issue")
+    ids = parse_ids(args.ids)
+    if not ids:
+        raise SystemExit("no candidate ids given")
+    if len(set(ids)) != len(ids):
+        raise SystemExit("a candidate id is listed twice")
+    candidates = json.loads((folder / "candidates.json").read_text())["candidates"]
+    doc: dict = {"note": args.note} if args.note else {}
+    doc["picks"] = [{"id": i} for i in ids]
+    resolve_picks(doc, candidates)  # stops on an unknown id before anything is written
+    (folder / "picks.yaml").write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True))
+    by_id = {c["id"]: c for c in candidates}
+    log(f"wrote {folder / 'picks.yaml'}:")
+    for i in ids:
+        log(f"  {i}  {by_id[i]['title']}")
+    summary(f"### Picks for {issue}\n" + "\n".join(f"- {i}: {by_id[i]['title']}" for i in ids))
+    print(issue)
 
 
 def cmd_gather(args) -> None:
@@ -227,6 +280,11 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--epub", required=True)
     s.add_argument("--dry-run", action="store_true")
     s.set_defaults(func=cmd_send)
+    k = sub.add_parser("pick", help="write picks.yaml from candidate ids")
+    k.add_argument("--issue", help="default: the latest issue with candidates that hasn't been sent")
+    k.add_argument("--ids", required=True, help='candidate ids, e.g. "c03 c12 c17" or "3, 12, 17"')
+    k.add_argument("--note", help="an editor's note for the first page")
+    k.set_defaults(func=cmd_pick)
     args = p.parse_args(argv)
     args.func(args)
 

@@ -35,6 +35,8 @@ gh api repos/$REPO/actions/workflows/gather.yml/runs -X GET -f per_page=3
 ```
 Pushing a `picks.yaml` to `main` starts `build-send`. It builds one issue per push, so push
 one issue's picks at a time.
+If you can start workflows but not push, run the `pick` workflow with the candidate ids
+instead: it commits `picks.yaml` and starts `build-send` itself.
 
 ## Talking to the reader
 Address them as `reader` in `profile.yaml`. Keep messages scannable on a phone: titles in

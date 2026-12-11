@@ -1,0 +1,74 @@
+name: pick
+
+# Choose this week's pieces from the Actions tab: paste the candidate ids your chat assistant
+# (or you) chose, and this writes issues/<week>/picks.yaml, commits it, and starts build-send.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Candidate ids, e.g. c03 c12 c17 (commas or spaces; the c is optional)"
+        required: true
+      note:
+        description: "Editor's note for the first page (optional)"
+        required: false
+      issue:
+        description: "Issue id (blank = the latest gathered issue that hasn't been sent)"
+        required: false
+      send:
+        description: "Email it once built (untick for a test build only)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write   # to start build-send
+
+concurrency:
+  group: mag-main
+  cancel-in-progress: false
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+
+      - name: Write picks.yaml
+        id: pick
+        env:
+          IDS: ${{ inputs.ids }}
+          NOTE: ${{ inputs.note }}
+          INPUT_ISSUE: ${{ inputs.issue }}
+        run: |
+          args=(--ids "$IDS")
+          [ -n "$NOTE" ] && args+=(--note "$NOTE")
+          [ -n "$INPUT_ISSUE" ] && args+=(--issue "$INPUT_ISSUE")
+          issue=$(python -m mag pick "${args[@]}")
+          [[ "$issue" =~ ^[0-9]{4}-W[0-9]{2}(-[0-9]+)?$ ]] || { echo "unexpected issue id: $issue"; exit 1; }
+          echo "id=$issue" >> "$GITHUB_OUTPUT"
+
+      - name: Commit picks
+        env:
+          ISSUE: ${{ steps.pick.outputs.id }}
+        run: |
+          git config user.name "my-mag bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "issues/$ISSUE/picks.yaml"
+          n=$(grep -c '^- id:' "issues/$ISSUE/picks.yaml" || true)
+          git commit -m "issue: $ISSUE picks ($n pieces)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+
+      # A push made with the workflow's own token doesn't start other workflows, so start
+      # build-send directly (a workflow_dispatch from this token is allowed to).
+      - name: Start build-send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ steps.pick.outputs.id }}
+          SEND: ${{ inputs.send && 'true' || 'false' }}
+        run: |
+          dry=true; [ "$SEND" = "true" ] && dry=false
+          gh workflow run build-send.yml --ref "$GITHUB_REF_NAME" -f issue="$ISSUE" -f dry_run="$dry"
+          echo "Picks committed for **$ISSUE**; build-send started (dry run: $dry). Follow it in the Actions tab." >> "$GITHUB_STEP_SUMMARY"

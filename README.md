@@ -71,9 +71,10 @@ too.
   SMTP on port 465.
 - A **Kindle** (or the Kindle app), or any e-reader app that opens EPUBs from email
   (Apple Books, Kobo, KOReader…).
-- An **AI coding agent** that can work in a git repository, run commands and search the web.
-  The playbooks are plain markdown, so most agents can follow them. You can also make the
-  picks by hand.
+- An **AI assistant**. Best is a coding agent that can work in a git repository, run commands
+  and search the web: the playbooks are plain markdown, so most agents can follow them. A
+  chat assistant works too, with a little copying (see *Using a chat assistant*). You can
+  also make the picks by hand.
 
 ## Setup
 
@@ -120,9 +121,25 @@ too.
   transparent PNGs of your own, keeping the file names.
 - **Editions** (`profile.yaml`): Book Club `weekly`, `adhoc` or `off`; journal `monthly` or `off`.
 
+## Using a chat assistant
+No coding agent? A chat assistant (claude.ai, ChatGPT, Gemini…) can do the editing; you carry
+the files across. Each week:
+
+1. Attach `issues/<week>/candidates.json` and `interests.md` (plus `reading.md` for the Book
+   Club) and paste the prompt in [`prompts/chat-weekly.md`](prompts/chat-weekly.md).
+2. Choose from its shortlist. It gives you the ids on one line, an optional editor's note and
+   a few "Recent signals" lines.
+3. **Actions → pick → Run workflow**: paste the ids and the note. It commits `picks.yaml` and
+   starts `build-send`.
+4. Add the signals to `interests.md` on GitHub (the pencil icon), so it learns what you choose.
+
+What you give up: the Monday run starting by itself, extra pieces found by web search in thin
+weeks, and the Book Club and journal editions, which need files written into the repository.
+
 ## Picking without an agent
-After gather, open `issues/<week>/candidates.json`, note the ids you want, and commit
-`issues/<week>/picks.yaml` to `main`:
+After gather, open `issues/<week>/candidates.json` and note the ids you want. Then either run
+**Actions → pick → Run workflow** with the ids (e.g. `c03 c12 c17`), or commit
+`issues/<week>/picks.yaml` to `main` yourself:
 ```yaml
 note: An optional editor's note for the first page.
 picks:
@@ -133,6 +150,9 @@ picks:
 
 ## Running things by hand
 - **Gather only:** Actions → gather → Run workflow (tick *force* to replace a week's candidates after picks).
+- **Pick by id:** Actions → pick → Run workflow writes `picks.yaml`, commits it and starts
+  build-send. Untick *send* for a test build. `python -m mag pick --ids "c03 c12"` does the
+  first part locally.
 - **Rebuild or resend:** Actions → build-send → Run workflow with an issue id. *dry_run* builds
   the EPUB as a downloadable artifact without emailing it.
 - **Locally:** `pip install -r requirements-dev.txt`, then `python -m pytest -q` and `python -m mag --help`.
