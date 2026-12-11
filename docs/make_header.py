@@ -98,7 +98,7 @@ def main() -> None:
     # title block, left
     d = ImageDraw.Draw(base)
     ink, accent = (28, 26, 23), (150, 52, 30)
-    # Lay the block out from measured text heights (Bodoni's descenders run deep),
+    # Lay the block out from measured text heights (the heading font's descenders run deep),
     # centred vertically on the table.
     title_font, tag_font, row_font = _heading(150), _font(44), _font(32)
     title_box = d.textbbox((0, 0), "My Mag", font=title_font, anchor="ls")  # relative to the baseline
