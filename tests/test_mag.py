@@ -224,7 +224,7 @@ def test_fetch_and_build_valid_epub(offline, tmp_path):
         assert z.read("mimetype") == b"application/epub+zip"
         contents = z.read("EPUB/contents.xhtml").decode()
     assert "EPUB/cover.png" in names
-    assert "EPUB/fonts/Lancelot-Regular.ttf" in names  # headings font travels with the book
+    assert "EPUB/fonts/MontaguSlab-Medium.ttf" in names  # headings font travels with the book
     # sections follow config order: newsletters before classics
     assert contents.index("The Gut Renews Itself") < contents.index("The Tale")
     assert "Morning." in contents
