@@ -548,3 +548,27 @@ def test_message_id_is_quoted_for_imap_search():
     box._imap = FakeImap()
     assert box.by_message_id('<abc "x"@mail.example.com>\r\n') is None
     assert box._imap.criteria == ("HEADER", "Message-ID", '"<abc x@mail.example.com>"')
+
+
+def test_pick_writes_picks_for_the_waiting_issue(tmp_path, monkeypatch, capsys):
+    import mag.__main__ as cli
+
+    issues = tmp_path / "issues"
+    for issue, sent in (("2026-W49", True), ("2026-W50", False), ("2026-W50-2", True)):
+        (issues / issue).mkdir(parents=True)
+        cands = [{"id": f"c{n:02d}", "title": f"Piece {n}", "section": "s"} for n in range(1, 13)]
+        (issues / issue / "candidates.json").write_text(json.dumps({"candidates": cands}))
+        if sent:
+            (issues / issue / "sent.json").write_text("{}")
+    monkeypatch.setattr(cli, "ISSUES", issues)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+
+    cli.main(["pick", "--ids", "c03, 12 7", "--note", "Short week."])
+    assert capsys.readouterr().out.strip() == "2026-W50"
+    doc = yaml.safe_load((issues / "2026-W50" / "picks.yaml").read_text())
+    assert doc == {"note": "Short week.", "picks": [{"id": "c03"}, {"id": "c12"}, {"id": "c07"}]}
+
+    with pytest.raises(SystemExit, match="unknown candidate id"):
+        cli.main(["pick", "--ids", "c03 c99"])
+    with pytest.raises(SystemExit, match="already sent"):
+        cli.main(["pick", "--issue", "2026-W49", "--ids", "c01"])
